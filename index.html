@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NPL Live Cricket Score</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="card">
+    <div class="series" id="matchName">Loading match …</div>
+    <div class="teams">
+      <div class="team" id="team1">
+        <img src="images/janakpur.png" alt="Janakpur Bolts">
+        <span>Janakpur Bolts</span>
+      </div>
+      <div class="vs">VS</div>
+      <div class="team" id="team2">
+        <img src="images/kathmandu.png" alt="Kathmandu Gorkhas">
+        <span>Kathmandu Gorkhas</span>
+      </div>
+    </div>
+    <div class="scoreboard">
+      <div class="score" id="score">--/--</div>
+      <div class="overs" id="overs">Overs: --</div>
+    </div>
+    <div class="time" id="time">Last updated: --</div>
+  </div>
+  <script>
+    const MATCH_ID = "91886";
+    async function fetchScore() {
+      try {
+        const resp = await fetch(`https://api.cricbuzz.com/api/cricket-match/commentary/${MATCH_ID}`);
+        const data = await resp.json();
+        const series = data.matchHeader.seriesName;
+        const t1 = data.matchHeader.team1.shortName;
+        const t2 = data.matchHeader.team2.shortName;
+        const details = data.scoreCard?.[0]?.scoreDetails;
+        const runs = details?.runs ?? "N/A";
+        const wickets = details?.wickets ?? "N/A";
+        const overs = details?.overs ?? "N/A";
+        document.getElementById('matchName').innerText = series;
+        document.getElementById('team1').querySelector('span').innerText = t1;
+        document.getElementById('team2').querySelector('span').innerText = t2;
+        document.getElementById('score').innerText = `${runs}/${wickets}`;
+        document.getElementById('overs').innerText = `Overs: ${overs}`;
+        document.getElementById('time').innerText = `Last updated: ${new Date().toLocaleTimeString()}`;
+      } catch (e) {
+        console.error("Error fetching score:", e);
+        document.getElementById('score').innerText = "--/--";
+        document.getElementById('overs').innerText = "Overs: --";
+        document.getElementById('time').innerText = "Could not load score";
+      }
+    }
+    fetchScore();
+    setInterval(fetchScore, 5000);
+  </script>
+</body>
+</html>
